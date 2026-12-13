@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shining Vanguard — Tactical Grid RPG</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="top-bar">
+      <div class="title-block">
+        <h1>SHINING VANGUARD</h1>
+        <span class="subtitle">Tactical Turn-Based Grid RPG</span>
+      </div>
+      <div class="hud-controls">
+        <div class="stage-select-wrap">
+          <label for="stage-select">Battle:</label>
+          <select id="stage-select"></select>
+        </div>
+        <button id="btn-sound" class="btn-secondary" title="Toggle Retro Synth Audio">SFX: ON</button>
+        <button id="btn-restart" class="btn-secondary">Restart Battle</button>
+      </div>
+    </header>
+
+    <main class="game-layout">
+      <!-- Left Sidebar: Turn Order & Battle Log -->
+      <aside class="sidebar left-panel">
+        <section class="panel-box">
+          <h2>Turn Order (AGI)</h2>
+          <div id="turn-queue" class="turn-queue"></div>
+        </section>
+
+        <section class="panel-box log-box">
+          <h2>Battle Chronicle</h2>
+          <div id="battle-log" class="battle-log"></div>
+        </section>
+      </aside>
+
+      <!-- Center: Tactical Grid Viewport -->
+      <section class="battlefield-container">
+        <div class="banner-strip">
+          <div id="phase-indicator" class="phase-badge">PLAYER TURN</div>
+          <div id="terrain-readout" class="terrain-info">Hover tile to inspect terrain</div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="battle-canvas" width="672" height="528"></canvas>
+          <!-- Close-up Shining Force Style Battle Cut-In Overlay -->
+          <div id="combat-cutin" class="combat-cutin hidden">
+            <div class="cutin-backdrop">
+              <div class="cutin-stage">
+                <div class="cutin-side defender-side">
+                  <div id="cutin-def-sprite" class="cutin-sprite"></div>
+                  <div class="cutin-plate">
+                    <span id="cutin-def-name">Goblin</span>
+                    <div class="hp-bar-wrap"><div id="cutin-def-hp" class="hp-bar-fill"></div></div>
+                    <span id="cutin-def-hp-text" class="hp-num">20/20</span>
+                  </div>
+                </div>
+                <div class="cutin-vs">VS</div>
+                <div class="cutin-side attacker-side">
+                  <div id="cutin-atk-sprite" class="cutin-sprite"></div>
+                  <div class="cutin-plate">
+                    <span id="cutin-atk-name">Max</span>
+                    <div class="hp-bar-wrap"><div id="cutin-atk-hp" class="hp-bar-fill"></div></div>
+                    <span id="cutin-atk-hp-text" class="hp-num">30/30</span>
+                  </div>
+                </div>
+              </div>
+              <div id="cutin-message" class="cutin-message">Max attacks!</div>
+            </div>
+          </div>
+
+          <!-- Victory / Defeat Modal -->
+          <div id="outcome-modal" class="outcome-modal hidden">
+            <div class="modal-card">
+              <h2 id="outcome-title">VICTORY!</h2>
+              <p id="outcome-desc">The Shadow Vanguard has been vanquished.</p>
+              <div class="modal-actions">
+                <button id="btn-next-stage" class="btn-primary">Next Chapter</button>
+                <button id="btn-replay-stage" class="btn-secondary">Replay Battle</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Classic 4-Way Shining Force Diamond Command Menu -->
+        <div id="command-wheel" class="command-wheel hidden">
+          <div class="wheel-title" id="wheel-unit-name">Hero</div>
+          <div class="diamond-grid">
+            <button id="cmd-attack" class="diamond-btn top" data-cmd="attack">
+              <span class="icon">⚔️</span><span>ATTACK</span>
+            </button>
+            <button id="cmd-magic" class="diamond-btn left" data-cmd="magic">
+              <span class="icon">✨</span><span>MAGIC</span>
+            </button>
+            <button id="cmd-item" class="diamond-btn right" data-cmd="item">
+              <span class="icon">🧪</span><span>ITEM</span>
+            </button>
+            <button id="cmd-stay" class="diamond-btn bottom" data-cmd="stay">
+              <span class="icon">🛡️</span><span>STAY</span>
+            </button>
+          </div>
+          <button id="cmd-cancel" class="btn-cancel">Cancel Move (Esc)</button>
+        </div>
+
+        <!-- Submenu for Spells / Items -->
+        <div id="sub-menu" class="sub-menu hidden">
+          <div class="sub-menu-header">
+            <span id="sub-menu-title">Select Spell</span>
+            <button id="sub-menu-close" class="btn-mini">Back</button>
+          </div>
+          <div id="sub-menu-list" class="sub-menu-list"></div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Active & Inspected Unit Stats -->
+      <aside class="sidebar right-panel">
+        <section class="panel-box unit-card" id="active-unit-card">
+          <h2>Active Combatant</h2>
+          <div id="active-unit-content" class="unit-details"></div>
+        </section>
+
+        <section class="panel-box unit-card" id="inspect-unit-card">
+          <h2>Target / Cursor Info</h2>
+          <div id="inspect-unit-content" class="unit-details empty-state">
+            Click or hover over any ally or enemy on the grid to view stats, weapon range, and terrain defense.
+          </div>
+        </section>
+
+        <section class="panel-box help-box">
+          <h2>Tactical Guide</h2>
+          <ul>
+            <li><strong>Blue Tiles:</strong> Movement range</li>
+            <li><strong>Red Tiles:</strong> Attack / Spell target</li>
+            <li><strong>Green Tiles:</strong> Healing / Support target</li>
+            <li><strong>Forest (+15% DEF)</strong> &amp; <strong>Fort (+25% DEF)</strong> reduce incoming physical damage.</li>
+            <li><strong>Promotion:</strong> Reach Level 10 or defeat bosses for rapid XP!</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
